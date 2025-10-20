@@ -106,37 +106,40 @@ grid on;
 
 %%
 
-R=200;
-
-L=50e-3;
-
-C=50e-6;
-
-Vinit=25;
-
-s=tf('s');
+R = 200;
+L = 50e-3;
+C = 50e-6;  
+Vinit = 25;
+s = tf('s');
 
 % Función de transferencia de Vc(s)/Vin(s)
+H_VC = 1/(s*C) / (R + L*s + 1/(s*C));
+H_VC = minreal(H_VC);
 
+% Obtener polos
+poles = pole(H_VC)
 
-H_VC = minreal(1/(s*C) / (R + L*s + 1/(s*C)));
+% Cálculo de alpha y beta
+alpha = R/(2*L)
+omega_0 = 1/sqrt(L*C)
+beta = sqrt(alpha^2 - omega_0^2)
 
-[num,den]=tfdata(H_VC);
-
-%Obtener polos y ceros
-
-[poles, zeros] = pzmap(H_VC);
+% Verificación: los polos deberían ser -alpha ± beta
+polo1 = -alpha + beta
+polo2 = -alpha - beta
 
 %Polos distintos y reales. Sistema sobreamortiguado
 
-[Vout,tout]=step(H_VC);
+%Sacamos curva de intensidad
 
-% Gráfica de la respuesta escalón para Vout
+H_I = 1 / (R + L*s + 1/(s*C));
+H_I = minreal(H_I);
+
+[y_i,x_i] = step(Vinit * H_I);
+
 figure;
-plot(tout, Vout, 'g', 'LineWidth', 1.5);
+plot(x_i,y_i);
 xlabel('Tiempo (s)');
-ylabel('Voltaje de salida (V)');
-title('Respuesta escalón - Voltaje de salida');
+ylabel('Corriente i(t) (A)');
+title('Corriente i(t) en el circuito RLC serie');
 grid on;
-
-S = stepinfo(H_VC)
